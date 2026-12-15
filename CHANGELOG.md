@@ -2,6 +2,10 @@
 
 All notable changes to this application are documented in this file.
 
+## 0.2.1
+
+- Adds **Where we met** (`whereWeMet`, text) on Person. The Nodpack phone app fills it when capturing or scanning a contact and uses it in templates as `{{person.whereWeMet}}`. No entity removed. Installing or upgrading fails on a workspace that already has a People field named `whereWeMet`.
+
 ## 0.2.0
 
 - **Data loss on upgrade from 0.1.x:** removes the scaffold's health-check function, main page front component, page layout and its navigation item. They held no data.

@@ -15,6 +15,7 @@ Version 0.2.0 declares the objects and fields the Nodpack phone app already read
 | Call relations | `person` → Person, `opportunity` → Opportunity, `rep` → workspace member; join columns `personId`, `opportunityId`, `repId` | Same |
 | Inverse fields | `calls` on Person and Opportunity, `callsMade` and `messageTemplates` on workspace members | Phone does not read these by name |
 | Person fields | `callDisposition`, `callAttempts`, `callbackDueAt`, `doNotCall` (default false) | `call_object_setup.dart`, `touch_log.dart` |
+| Person field (0.2.1) | `whereWeMet` (text, "Where we met") | Capture and card scan fill it (`capture_service.dart`, `scan_saver.dart`); templates use it as `{{person.whereWeMet}}` and for the Suggested template |
 | Object | `messageTemplate` / `messageTemplates` | `template_service.dart` |
 | Template fields | `name`, `channel` (EMAIL default, TEXT), `subject`, `body`, `isShared` (default true), `lastUsedAt`, `owner` → workspace member (join column `ownerId`) | Same |
 | Views | "All calls", "All message templates", one sidebar item each | — |
@@ -38,6 +39,8 @@ Select values and labels (12 outcomes, 2 directions, 4 providers, 2 channels) ar
 | Fresh install, then the 6 integration tests (schema, select values, a call linked to a person, the Person rollup, a template with defaults) | Pass |
 | Upgrade from 0.1.2 | Pass: 214 entities added, the 6 scaffold entities removed |
 | Uninstall | Pass |
+| Install 0.2.1 on a workspace that already has a hand-made Person `whereWeMet` text field | **Fails** the same way: `duplicate key value violates unique constraint "IDX_FIELD_METADATA_NAME_OBJECT_METADATA_ID_WORKSPACE_ID_UNIQUE"`. Nothing created. An upgrade from 0.2.0 would stop on the same error. |
+| Upgrade 0.2.0 → 0.2.1 | Pass: 4 entities added, nothing deleted |
 | Install on a workspace that already has a custom `call` object (F6) | **Fails**, with a raw database error: `type "_call_createdBySource_enum" already exists`. Nothing of the app's schema is created and the existing object is untouched, but the app registration remains. |
 
 ## Consequence of F6
