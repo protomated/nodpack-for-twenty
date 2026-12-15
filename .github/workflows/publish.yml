@@ -42,8 +42,9 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - name: Update npm
-        # Trusted publishing requires npm 11.5.1 or later.
-        run: npm install -g npm@latest
+        # Trusted publishing requires npm 11.5.1 or later. Stay on 11: npm 12 prints
+        # `npm pack --json` as an object, which twenty 2.58 rejects ("invalid package description").
+        run: npm install -g npm@11
 
       - name: Install Twenty CLI
         run: npm install -g twenty@2.58.0
