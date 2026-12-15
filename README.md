@@ -1,57 +1,43 @@
 # Nodpack for Twenty
 
-A companion [Twenty](https://twenty.com) app for [Nodpack](https://nodpack.com), the mobile CRM app for Twenty. It is planned as a **schema-only pack**: it would set up the objects, fields, views and role that Nodpack needs in a Twenty workspace (message templates, logged calls and texts), so every workspace gets the same defaults, with no logic functions so that it can install on a stock self-hosted Twenty as well as on Twenty Cloud. Whether it becomes the setup path is decided in TWE-100.
+Nodpack for Twenty adds what the [Nodpack](https://nodpack.com) mobile app needs to your Twenty workspace: a **Calls** object for logged phone calls, a **Message templates** object for email and text templates, call fields on **People**, and a view and sidebar entry for each new object. Install it once as an admin, and everyone using Nodpack on their phone logs calls and uses templates in the same place.
 
 Nodpack is an independent product of Protomated. It is not affiliated with or endorsed by Twenty.
 
-Status (Oct 2026): scaffolded, not yet modelled. The spike that decides whether this pack is the setup path for Nodpack (TWE-99, TWE-100) is in progress. Work is tracked in Nifty, project **TWE**.
+## What it adds
 
-## What is here
-
-| Path | What |
+| Where | What |
 |---|---|
-| `src/` | The app: application config, default role, constants; objects, fields, views and navigation items go here as they are added. |
-| `src/__tests__/` | Unit tests and integration tests (the latter need a Twenty server). |
-| `public/`, `locales/` | App logo (`logo.png`, Protomated's mark) and translations. |
-| `docs/design/research/` | Numbered notes: what the app is for, what it may contain, and what the spike must prove. |
-| `docs/dev/` | Developer guides: [publishing and claiming](docs/dev/publishing.md). |
-| `docs/gtm/` | [Naming rules](docs/gtm/01-naming-rules.md) for the app's public name. |
-| `.github/workflows/` | CI, a deploy-and-install check, and npm publishing with provenance. |
+| New object **Calls** | One record per phone call: outcome, direction, provider, start time, duration, from and to numbers, notes, a recording link and a callback date. Linked to a person, an opportunity and the rep who made the call. |
+| New object **Message templates** | Name, channel (email or text), subject, body, shared or private, owner and when it was last used. |
+| **People** | Call disposition (the latest call's outcome), call attempts, callback due date and a Do not call switch. A Calls tab lists the person's calls. |
+| **Opportunities** | A Calls tab. |
+| **Workspace members** | Calls made and their message templates. |
+| Sidebar | **Calls** and **Message templates**, each with an "All" table view. |
 
-Documentation index: [docs/README.md](docs/README.md). Coding agents: see [AGENTS.md](AGENTS.md).
+Call outcomes: Connected, Reached gatekeeper, Left voicemail, No answer, Did not connect, Forwarded, Unknown, Callback requested, Booked, Not interested, Wrong number, Do not call.
 
-## Getting started
+## Before you install
 
-Setup steps are in [SETUP.md](SETUP.md). In short:
+- **Uninstalling deletes data.** Removing the app deletes the Calls and Message templates objects with all their records, and the values of the call fields on People. Export them first if you want to keep them.
+- **One existing object can block the install.** If your workspace already has a custom object named `call` (for example one created by the Nodpack phone app's "Create" button), the install fails and changes nothing. Ask Nodpack support before removing that object, since removing it deletes its records.
+- Requires Twenty 2.58.0 or later. Only a workspace admin can install apps.
 
-```sh
-yarn install
-yarn twenty docker:start   # local Twenty at http://localhost:2020
-yarn twenty dev            # sync the app and watch for changes
-```
+## Privacy
 
-Check your work with `yarn lint`, `yarn typecheck`, `yarn test:unit` and (with the server running) `yarn test`.
+The app contains no code that runs on your server: no functions, no background jobs and no outside connections. It only adds objects, fields and views. It sends nothing anywhere, and its role has no access to your records.
 
-## Publishing
+The data in these objects is written by the people using it: by hand in Twenty, or by the Nodpack mobile app signed in with their own Twenty login. How the Nodpack app handles data is described in the [Nodpack privacy policy](https://nodpack.com/privacy).
 
-The `Publish` workflow publishes to npm with provenance using [npm trusted publishing](https://docs.npmjs.com/trusted-publishers). Publishing from this public repo is also what lets a Twenty admin claim the app. Steps, owners and gotchas: [docs/dev/publishing.md](docs/dev/publishing.md).
+## Pricing
 
-## Working on it
+The app is free. The Nodpack mobile app has its own plans; see [nodpack.com](https://nodpack.com).
 
-- Branches: `twe-<n>/<short-name>` for the Nifty task, merged into `main` with a merge commit.
-- Commit messages: `TWE-<n>: <what changed, in plain words>`, with a body that says why.
-- This repo is public. Do not commit secrets, real customer data or internal planning material.
+## Support
 
-## Changelog
+- Email: support@nodpack.com
+- Bugs and requests: [GitHub issues](https://github.com/protomated/nodpack-for-twenty/issues)
+- Changes in each version: [CHANGELOG.md](https://github.com/protomated/nodpack-for-twenty/blob/main/CHANGELOG.md)
+- Terms: [nodpack.com/terms](https://nodpack.com/terms)
 
-Notable changes are documented in [CHANGELOG.md](CHANGELOG.md).
-
-## Licence
-
-Apache-2.0. See [LICENSE](LICENSE).
-
-## Learn more
-
-- [Twenty Apps documentation](https://docs.twenty.com/developers/extend/apps/getting-started/quick-start)
-- [twenty-sdk CLI reference](https://www.npmjs.com/package/twenty-sdk)
-- [Twenty Discord](https://discord.gg/cx5n4Jzs57)
+Source code: [github.com/protomated/nodpack-for-twenty](https://github.com/protomated/nodpack-for-twenty) (Apache-2.0). Developers: see [docs/dev/development.md](https://github.com/protomated/nodpack-for-twenty/blob/main/docs/dev/development.md).

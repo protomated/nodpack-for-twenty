@@ -11,7 +11,7 @@ Status: draft, Oct 2026. Source: the Twenty app platform docs and source as read
 | Entity | Declared with | Notes |
 |---|---|---|
 | Message template object | `defineObject` | Reusable text for email and text follow-ups. |
-| Logged call object | `defineObject` | Name it `phoneCall` (prefixed per the naming rule); Twenty already has a standard `callRecording` object. |
+| Logged call object | `defineObject` | Name it `phoneCall` (prefixed per the naming rule); Twenty already has a standard `callRecording` object. **Correction, Dec 15, 2026:** 0.2.0 names it `call`, the name the phone app reads; see [03](03-schema-0-2.md). |
 | Logged text object | `defineObject` | Same prefix rule. |
 | Fields on Person and Company | `defineField` with the standard object's identifier | For example "where we met". The only way to add fields to objects the app does not own. |
 | Relations | `defineField` with `FieldType.RELATION` | From the app's objects to Person and Company. |

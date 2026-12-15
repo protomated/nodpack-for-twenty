@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 env:
-  TWENTY_VERSION: latest
+  # Pinned to the release the app is tested against (engines.twenty). Image tags carry a "v".
+  TWENTY_VERSION: v2.58.0
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -25,7 +26,7 @@ jobs:
 
       - name: Spawn Twenty test instance
         id: twenty
-        uses: twentyhq/twenty/.github/actions/spawn-twenty-app-dev-test@main
+        uses: twentyhq/twenty/.github/actions/spawn-twenty-app-dev-test@2f26e41d5dc0c4ff9c656a49ff302b313fdfc7e8 # main on 2026-12-15; Twenty's repo has no 2.58 tag
         with:
           twenty-version: ${{ env.TWENTY_VERSION }}
 
@@ -37,6 +38,9 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: yarn
+
+      - name: Install Twenty CLI
+        run: npm install -g twenty@2.58.0
 
       - name: Install dependencies
         run: yarn install --immutable
