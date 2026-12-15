@@ -117,10 +117,11 @@ describe('Schema', () => {
     const objects = await loadObjects();
     const person = fieldsOf(objects, 'person');
 
-    for (const name of ['callDisposition', 'callAttempts', 'callbackDueAt', 'doNotCall', 'calls']) {
+    for (const name of ['callDisposition', 'callAttempts', 'callbackDueAt', 'doNotCall', 'whereWeMet', 'calls']) {
       expect(person.has(name), `person.${name}`).toBe(true);
     }
     expect(optionValues(person.get('callDisposition'))).toEqual(OUTCOMES);
+    expect(person.get('whereWeMet')?.type).toBe('TEXT');
     expect(fieldsOf(objects, 'opportunity').has('calls')).toBe(true);
 
     const member = fieldsOf(objects, 'workspaceMember');
@@ -143,7 +144,7 @@ describe('Records', () => {
   it('logs a call against a person and updates the Person rollup', async () => {
     const { createPerson } = await graphql(
       'mutation($data: PersonCreateInput!) { createPerson(data: $data) { id } }',
-      { data: { name: { firstName: 'Sam', lastName: 'Sample' } } },
+      { data: { name: { firstName: 'Sam', lastName: 'Sample' }, whereWeMet: 'Sample Expo 2026' } },
     );
 
     try {

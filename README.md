@@ -10,7 +10,7 @@ Nodpack is an independent product of Protomated. It is not affiliated with or en
 |---|---|
 | New object **Calls** | One record per phone call: outcome, direction, provider, start time, duration, from and to numbers, notes, a recording link and a callback date. Linked to a person, an opportunity and the rep who made the call. |
 | New object **Message templates** | Name, channel (email or text), subject, body, shared or private, owner and when it was last used. |
-| **People** | Call disposition (the latest call's outcome), call attempts, callback due date and a Do not call switch. A Calls tab lists the person's calls. |
+| **People** | Call disposition (the latest call's outcome), call attempts, callback due date, a Do not call switch and Where we met. A Calls tab lists the person's calls. |
 | **Opportunities** | A Calls tab. |
 | **Workspace members** | Calls made and their message templates. |
 | Sidebar | **Calls** and **Message templates**, each with an "All" table view. |
@@ -20,7 +20,7 @@ Call outcomes: Connected, Reached gatekeeper, Left voicemail, No answer, Did not
 ## Before you install
 
 - **Uninstalling deletes data.** Removing the app deletes the Calls and Message templates objects with all their records, and the values of the call fields on People. Export them first if you want to keep them.
-- **One existing object can block the install.** If your workspace already has a custom object named `call` (for example one created by the Nodpack phone app's "Create" button), the install fails and changes nothing. Ask Nodpack support before removing that object, since removing it deletes its records.
+- **Existing objects or fields with the same names block the install.** If your workspace already has a custom object named `call` or `messageTemplate`, or a People field named `whereWeMet` (for example ones created by the Nodpack phone app's "Create" button), the install or upgrade fails and changes nothing. Ask Nodpack support before removing them, since removing them deletes their data.
 - Requires Twenty 2.58.0 or later. Only a workspace admin can install apps.
 
 ## Privacy

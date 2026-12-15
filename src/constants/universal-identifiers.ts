@@ -38,6 +38,7 @@ export const PERSON_CALL_DISPOSITION_FIELD_ID = '2e976db6-01c9-43bd-bb41-76e6753
 export const PERSON_CALL_ATTEMPTS_FIELD_ID = 'ef4c7af9-9dad-4453-bc8b-908d7b8bffbb';
 export const PERSON_CALLBACK_DUE_AT_FIELD_ID = 'f694a6fe-27a1-433d-8e27-149ed6dde40e';
 export const PERSON_DO_NOT_CALL_FIELD_ID = 'aa0af517-4ed8-4474-a5e8-2b71eab82ec6';
+export const PERSON_WHERE_WE_MET_FIELD_ID = 'bf8f3a7d-4c0e-4eb8-b01a-63ae0989bf7c';
 
 // Message template object
 export const TEMPLATE_OBJECT_ID = '5249a006-cad9-4cc8-8e6a-894f315f7cdb';
