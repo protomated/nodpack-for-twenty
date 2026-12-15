@@ -5,14 +5,16 @@ Instructions for coding agents (and a quick orientation for developers) working 
 ## Commands
 
 ```sh
+npm install -g twenty@2.58.0 # the standalone Twenty CLI (twenty-sdk no longer ships it)
 yarn install                 # the committed yarn.lock pins exact versions
-yarn twenty docker:start     # local Twenty on http://localhost:2020 (login tim@apple.dev / tim@apple.dev)
-yarn twenty dev              # sync the app to the local server and watch for changes
-yarn twenty plan             # show what a sync would create, change or delete
+twenty local start 2.58.0    # local Twenty on http://localhost:2020 (login tim@apple.dev / tim@apple.dev)
+twenty app apply --create    # build, install and sync the app (after `twenty auth login`)
+twenty app dev               # sync the app and watch for changes
+twenty app plan              # show what a sync would create, change or delete
 yarn lint                    # oxlint
 yarn typecheck               # tsgo --noEmit -p tsconfig.spec.json
 yarn test:unit               # unit tests (no server needed)
-yarn test                    # integration tests (need the local Twenty server)
+yarn test                    # integration tests: uninstall and reinstall the app (use `twenty local start 2.58.0 --test`; see SETUP.md)
 ```
 
 Run `yarn lint`, `yarn typecheck` and `yarn test:unit` before saying a change is done. Run `yarn test` too when the schema changed, and say so if the server was not available.
@@ -21,27 +23,28 @@ Node and Yarn versions: `.nvmrc` and `package.json` (`engines`, `packageManager`
 
 ## What this repo is
 
-"Nodpack for Twenty" is a companion Twenty app that is **planned as a schema-only pack**: it would declare the objects, fields, views and role that the Nodpack mobile app needs in a user's Twenty workspace (message templates, logged calls and texts) and ship no logic functions, so it can install on a stock self-hosted server where logic functions are disabled by default. That is a working assumption, not a decision: whether the pack is the setup path at all is decided in TWE-100, after the TWE-99 spike. Until then, treat "schema-only" as the default to keep, not a rule to defend. It is also unsettled whether this repo is the TWE-99 throwaway spike app or the real app that follows; TWE-99 calls its app "throwaway", TWE-122 creates this repo as the app's home. Background: [docs/design/research/01-companion-app-scope.md](docs/design/research/01-companion-app-scope.md).
+"Nodpack for Twenty" is a companion Twenty app built as a **schema-only pack**: since 0.2.0 it declares the Call and Message template objects, call fields on Person, views and a role that the Nodpack mobile app uses (note 03), and ships no logic functions, so it can install on a stock self-hosted server where logic functions are disabled by default. That is a working assumption, not a decision: whether the pack is the setup path at all is decided in TWE-100, after the TWE-99 spike. Until then, treat "schema-only" as the default to keep, not a rule to defend. It is also unsettled whether this repo is the TWE-99 throwaway spike app or the real app that follows; TWE-99 calls its app "throwaway", TWE-122 creates this repo as the app's home. Background: [docs/design/research/01-companion-app-scope.md](docs/design/research/01-companion-app-scope.md).
 
 This repo is **public**, because Twenty only lets a workspace claim an app that was published from a public GitHub repo with npm trusted publishing and provenance. The licence is Apache-2.0 (`LICENSE`). The Nodpack mobile app lives in a separate private repo, protomated/app-nodpack.
 
 ## Layout and boundaries
 
-- `src/application-config.ts`, `src/default-role.ts`: the application and its default role. `src/constants/universal-identifiers.ts` holds every universal identifier; add new IDs there.
-- `src/objects/`, `src/fields/`, `src/views/`, `src/navigation-menu-items/`, `src/roles/`: the schema pack. Create each with `yarn twenty dev:add <type>` (table below), not by hand.
+- `src/application-config.ts`, `src/default-role.ts`: the application (with its marketplace details) and its default role. `src/constants/universal-identifiers.ts` holds every universal identifier and `src/constants/select-options.ts` every select option ID; add new IDs there, as fresh UUID v4s, and never change one.
+- `src/objects/`, `src/fields/`, `src/views/`, `src/navigation-menu-items/`: the schema pack. `twenty app add <entity>` scaffolds objects and fields; views and navigation items follow the existing files.
 - `src/__tests__/`: unit tests (`*.test.ts`) and integration tests (`*.integration-test.ts`).
 - `public/`: public assets; `logo.png` is Protomated's mark, referenced from `src/application-config.ts`.
 - `locales/`: translations.
 - `docs/design/research/NN-*.md`: numbered notes. Add a new number rather than rewriting an old note; update an old note only to correct it, and say so.
 - `docs/dev/`: developer guides (publishing). `docs/gtm/`: naming rules for the app's public name.
-- `.github/workflows/`: `ci.yml` (spawns an ephemeral Twenty and runs the tests on every push and PR), `cd.yml` (deploy-and-install check against an ephemeral Twenty on push to `main`, or on a PR labelled `deploy`), `publish.yml` (npm with provenance, on a `v*` tag or a manual run).
+- `README.md` is the marketplace About tab (copied into `aboutDescription` at build): markdown only, written for admins. Developer material goes in `docs/dev/development.md`.
+- `.github/workflows/`: `ci.yml` (spawns an ephemeral Twenty 2.58.0 and runs the tests on every push and PR; the action is pinned to a commit because Twenty's repo has no 2.58 tag), `publish.yml` (npm with provenance, on a `v*` tag or a manual run). The scaffold's `cd.yml` was removed in 0.2.0: it deployed to localhost and always failed.
 - Never hand-edit `generated/` or `*.d.ts` files; they are git-ignored.
 
-The scaffold still contains `src/logic-functions/health-check.ts`, `src/front-components/main-page.tsx`, `src/page-layouts/` and `src/navigation-menu-items/main-page.*`. The spike plan (note 08, check F1) says to remove all four before install tests on a functions-disabled server, or the test measures the wrong thing. This is guidance for the F2 test, not a requirement of TWE-122 or TWE-123; the published `0.1.0` still contains them.
+The scaffold's health-check function, front component, page layout and its navigation item were removed in 0.2.0; their IDs are listed in `universal-identifiers.ts` so they are never reused.
 
 ## Twenty app rules
 
-- Names: prefix app-owned API names with `nodpack` (for example `nodpackTemplate`) so they never collide with an object or field an admin already made. Do not name an object `callRecording`; Twenty has a standard object by that name (use `phoneCall`).
+- Names: the objects and fields the phone app already reads keep the phone's names (`call`, `messageTemplate`, `callDisposition`, ...), or the phone cannot find them (note 03). Prefix anything new that the phone does not look up by name with `nodpack`. Do not name an object `callRecording`; Twenty has a standard object by that name. Installing fails on a workspace that already has an object with one of these names (check F6).
 - Uninstalling an app **deletes its data** (destroyed objects drop their rows and the values of app-owned fields). Anything user-facing must say so; do not add a feature that stores irreplaceable data here without an export path.
 - `package.json` `version` must strictly increase per release. A sync deletes every entity the app owns that the new manifest no longer declares, so removing an entity is a data-loss change: call it out in the changelog.
 - Set `engines.twenty` to the oldest server version that has been tested, not the newest.
@@ -56,26 +59,9 @@ The scaffold still contains `src/logic-functions/health-check.ts`, `src/front-co
 
 ### Creating entities
 
-Use `yarn twenty dev:add`; it generates the required IDs.
+In Twenty 2.58 the scaffolder is `twenty app add <entity>` (objects, fields, logic functions, front components, validation rules).
 
-| Entity type          | Command                                  | Generated file                        |
-| -------------------- | ---------------------------------------- | ------------------------------------- |
-| Object               | `yarn twenty dev:add object`             | `src/objects/<name>.ts`               |
-| Field                | `yarn twenty dev:add field`              | `src/fields/<name>.ts`                |
-| Logic function       | `yarn twenty dev:add logicFunction`      | `src/logic-functions/<name>.ts`       |
-| Front component      | `yarn twenty dev:add frontComponent`     | `src/front-components/<name>.tsx`     |
-| Role                 | `yarn twenty dev:add role`               | `src/roles/<name>.ts`                 |
-| Skill                | `yarn twenty dev:add skill`              | `src/skills/<name>.ts`                |
-| Agent                | `yarn twenty dev:add agent`              | `src/agents/<name>.ts`                |
-| View                 | `yarn twenty dev:add view`               | `src/views/<name>.ts`                 |
-| Navigation menu item | `yarn twenty dev:add navigationMenuItem` | `src/navigation-menu-items/<name>.ts` |
-| Page layout          | `yarn twenty dev:add pageLayout`         | `src/page-layouts/<name>.ts`          |
-| Page layout tab      | `yarn twenty dev:add pageLayoutTab`      | `src/page-layout-tabs/<name>.ts`      |
-| Command menu item    | `yarn twenty dev:add commandMenuItem`    | `src/command-menu-items/<name>.ts`    |
-| View field           | `yarn twenty dev:add viewField`          | `src/view-fields/<name>.ts`           |
-| Connection provider  | `yarn twenty dev:add connectionProvider` | `src/connection-providers/<name>.ts`  |
-
-For a schema-only pack, only Object, Field, Role, View, View field and Navigation menu item apply.
+For a schema-only pack, only objects, fields, roles, views and navigation menu items apply.
 
 ## Twenty documentation
 
@@ -94,7 +80,7 @@ Everything committed here is world-readable.
 - Secrets live only in git-ignored files (`.env*`, `.mcp.json`). Read them by key name; never print, log, commit or paste their values anywhere, Nifty included.
 - No real customer or prospect names, emails, phone numbers, message text or signed URLs in code, tests, fixtures, docs or screenshots. Use sample data.
 - Do not copy internal material from the private app repo (market research, pricing, competitor notes, launch plans, legal reasoning). Link to a Nifty task by number if a reader needs the history.
-- Anything against Twenty Cloud or someone else's workspace is read-only unless the person running the task approves the specific write. The local server (`yarn twenty docker:start`) is the only default write target.
+- Anything against Twenty Cloud or someone else's workspace is read-only unless the person running the task approves the specific write. The local server (`twenty local start`) is the only default write target.
 
 ## Ask before acting outside the repo
 

@@ -16,7 +16,7 @@ Package name: **`nodpack-for-twenty`**, unscoped, the same as the repo (TWE-122 
 The Trusted Publisher setting only exists on a package that is already published, so the first release is manual:
 
 1. Use Node 24.5+ (`nvm install && nvm use`, from `.nvmrc`), and make sure the npm account has 2FA on.
-2. `npm login`, then from the repo root: `TWENTY_APP_PUBLISH_DISABLE_PROVENANCE=true yarn twenty app:publish`. This builds and runs `npm publish --access public`. Provenance only works from GitHub Actions, so `0.1.0` has none and cannot be claimed.
+2. `npm login`, then from the repo root: `TWENTY_APP_PUBLISH_DISABLE_PROVENANCE=true twenty app publish` (before 0.2.0: `yarn twenty app:publish`). This builds and runs `npm publish --access public`. Provenance only works from GitHub Actions, so `0.1.0` has none and cannot be claimed.
 3. On npmjs.com open the package > Settings > Trusted Publisher and register GitHub Actions, user `protomated`, repository `nodpack-for-twenty`, workflow `publish.yml`, no environment. No npm token or GitHub secret is needed after this.
 4. Bump the version (a published version can never be reused) and release from CI as below.
 5. Record the name on TWE-97 and close TWE-123. Keep the npm login in the team's password manager.
