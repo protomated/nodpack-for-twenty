@@ -1,6 +1,13 @@
 # Publishing and claiming
 
-Twenty servers build their app marketplace from npm packages that carry the `twenty-app` keyword. Each server syncs the catalog hourly, so a published package appears on Cloud and on self-hosted servers without a separate submission. There is no review gate to be listed.
+Twenty servers build their app marketplace from npm packages that carry the `twenty-app` keyword. Each server syncs the catalog hourly, so a published package appears on Cloud and on self-hosted servers without a separate submission.
+
+The marketplace has two tiers (seen on Twenty v2.58.0, 15 Dec 2026):
+
+- **Listed:** what an admin sees by default. Our app is not in it.
+- **Unlisted:** every other `twenty-app` package. An admin finds it by searching its name, or with "Show all applications", under the banner "Applications below have not been reviewed by Twenty. Use at your own risk."
+
+Publishing to npm puts the app in the unlisted tier. We have not confirmed how an app moves to the listed tier; we assume it needs a review by Twenty. Ask Twenty before relying on it, and only once the app has its objects (TWE-102).
 
 ## One-time setup (TWE-123)
 
@@ -19,7 +26,7 @@ The Trusted Publisher setting only exists on a package that is already published
 1. Update `CHANGELOG.md` and bump `version` in `package.json`. It must be higher than any published version.
 2. If an entity was removed, say so in the changelog: the sync deletes it, with its data, in every workspace that upgrades.
 3. Merge to `main`, then push a tag: `git tag v<version> && git push --tags`. `publish.yml` publishes with provenance. Pushing the tag publishes to a public registry; confirm with the person who owns the release first.
-4. Check the provenance badge on npmjs.com and that the app appears in a test workspace's marketplace (allow up to an hour for the catalog sync; turn "Vetted only" off).
+4. Check the provenance badge on npmjs.com and that the app appears in a test workspace's marketplace (allow up to an hour for the catalog sync; search "Nodpack" or use "Show all applications", since the app is unlisted).
 
 ## Claiming on a Twenty server
 
@@ -29,11 +36,11 @@ Claiming is what lets a workspace manage the app (variables, server routes). Req
 - The person claiming has the Applications and MCP & APIs permissions, and is the repo's personal owner or an owner of its GitHub organisation (collaborator access is not enough).
 - Ownership is per Twenty instance: claiming on Cloud does not claim on a self-hosted server.
 
-Flow: Settings > Applications > Developer > Claim an application, look up the package, then "Claim with GitHub".
+Flow: Claim an application (on v2.58 the Apps page shows only Marketplace and Installed tabs; the claim screen may have moved under Settings > Developers, not yet checked), look up the package, then "Claim with GitHub".
 
 ## Installing (admins)
 
-Settings > Applications, find the app (turn off "Vetted only"; this app is not and must not be labelled Vetted), install, review the role. Members cannot install. Uninstalling deletes the app's data.
+Settings > Apps > Marketplace, search "Nodpack" (the app is unlisted, so it does not show by default; it is not and must not be labelled Vetted), install, review the role. Members cannot install. Uninstalling deletes the app's data.
 
 ## Versions
 
