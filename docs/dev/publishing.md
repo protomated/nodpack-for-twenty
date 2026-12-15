@@ -7,7 +7,7 @@ The marketplace has two tiers (seen on Twenty v2.58.0, 15 Dec 2026):
 - **Listed:** what an admin sees by default. Our app is not in it.
 - **Unlisted:** every other `twenty-app` package. An admin finds it by searching its name, or with "Show all applications", under the banner "Applications below have not been reviewed by Twenty. Use at your own risk."
 
-Publishing to npm puts the app in the unlisted tier. We have not confirmed how an app moves to the listed tier; we assume it needs a review by Twenty. Ask Twenty before relying on it, and only once the app has its objects (TWE-102).
+Publishing to npm puts the app in the unlisted tier. Per Twenty's [publishing docs](https://docs.twenty.com/developers/extend/apps/operations/publishing), an app is listed only after it passes Twenty's marketplace review; claiming does not list it. Submit for review only once the app has its objects (TWE-102). Unlisted apps can still be installed, with a not-reviewed warning, or shared through My apps > the app > Distribution > Copy sharing link.
 
 ## One-time setup (TWE-123)
 
@@ -36,7 +36,9 @@ Claiming is what lets a workspace manage the app (variables, server routes). Req
 - The person claiming has the Applications and MCP & APIs permissions, and is the repo's personal owner or an owner of its GitHub organisation (collaborator access is not enough).
 - Ownership is per Twenty instance: claiming on Cloud does not claim on a self-hosted server.
 
-Flow: Claim an application (on v2.58 the Apps page shows only Marketplace and Installed tabs; the claim screen may have moved under Settings > Developers, not yet checked), look up the package, then "Claim with GitHub".
+Flow (v2.58): Settings > Developers > Apps tab (`/settings/developers#apps`) > Claim an application. Enter `nodpack-for-twenty`, click Look up, then "Claim with GitHub" and grant the `protomated` organisation access on GitHub's authorization screen. Afterwards the app shows under My apps with type NPM, and Distribution > Ownership says "Claimed by this workspace". The claimer's role needs the Workspace Apps and Developers permissions.
+
+On a self-hosted server the claim needs a GitHub OAuth app set by the server's operator: `APP_CLAIM_GITHUB_CLIENT_ID` and `APP_CLAIM_GITHUB_CLIENT_SECRET`, with the callback URL `<SERVER_URL>/application-registration-claim/github/callback`. Without it, Claim with GitHub fails with "GitHub OAuth app is not configured (APP_CLAIM_GITHUB_CLIENT_ID)" (seen on crm.protomated.com, 15 Dec 2026). Twenty Cloud has it set already.
 
 ## Installing (admins)
 
